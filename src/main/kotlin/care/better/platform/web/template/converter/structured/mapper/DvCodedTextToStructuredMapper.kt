@@ -28,6 +28,8 @@ import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putCollectionAsArray
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.DvCodedText
@@ -72,4 +74,15 @@ internal object DvCodedTextToStructuredMapper : RmObjectToStructuredMapper<DvCod
             }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .arrayProperty("_$MAPPING", state.definition(MAPPING) { TermMappingToStructuredMapper.describe(webTemplateNode, state) })
+            .property("|$CODE")
+            .property("|$VALUE")
+            .property("|$TERMINOLOGY")
+            .property("|$PREFERRED_TERM")
+            .property("|$FORMATTING")
+            .arrayProperty("_$LANGUAGE", CodePhraseToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$ENCODING", CodePhraseToStructuredMapper.describe(webTemplateNode, state))
 }

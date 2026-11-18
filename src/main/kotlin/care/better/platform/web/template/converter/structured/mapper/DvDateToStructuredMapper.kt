@@ -24,6 +24,8 @@ import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
 import care.better.platform.web.template.converter.mapper.resolve
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -37,7 +39,7 @@ import java.time.DateTimeException
  *
  * Singleton instance of [DvQuantifiedToStructuredMapper] that maps [DvDate] to STRUCTURED format.
  */
-internal object DvDateToStructuredMapper : DvQuantifiedToStructuredMapper<DvDate>() {
+internal object DvDateToStructuredMapper : DvQuantifiedToStructuredMapper<DvDate>(DvDate::class.java) {
     override fun map(webTemplateNode: WebTemplateNode, valueConverter: ValueConverter, rmObject: DvDate): JsonNode =
         with(ConversionObjectMapper.createObjectNode()) {
             putValue(this, rmObject, valueConverter, "")
@@ -73,4 +75,10 @@ internal object DvDateToStructuredMapper : DvQuantifiedToStructuredMapper<DvDate
             node.putIfNotNull("", value)
         }
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.value()
+            .property("")
+            .arrayProperty("_$ACCURACY", DvDurationToStructuredMapper.describe(webTemplateNode, state))
+            .also { describe(webTemplateNode, state, it) }
 }

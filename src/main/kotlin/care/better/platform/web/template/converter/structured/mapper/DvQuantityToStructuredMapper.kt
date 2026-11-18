@@ -24,6 +24,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.UNIT_SYSTEM
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.DvQuantity
@@ -34,7 +36,7 @@ import org.openehr.rm.datatypes.DvQuantity
  *
  * Singleton instance of [DvQuantifiedToStructuredMapper] that maps [DvQuantity] to STRUCTURED format.
  */
-internal object DvQuantityToStructuredMapper : DvQuantifiedToStructuredMapper<DvQuantity>() {
+internal object DvQuantityToStructuredMapper : DvQuantifiedToStructuredMapper<DvQuantity>(DvQuantity::class.java) {
     override fun map(webTemplateNode: WebTemplateNode, valueConverter: ValueConverter, rmObject: DvQuantity): JsonNode =
         with(ConversionObjectMapper.createObjectNode()) {
             this.putIfNotNull("|$MAGNITUDE", rmObject.magnitude)
@@ -58,4 +60,14 @@ internal object DvQuantityToStructuredMapper : DvQuantifiedToStructuredMapper<Dv
             mapFormatted(webTemplateNode, valueConverter, rmObject, this)
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .property("|$MAGNITUDE")
+            .property("|$UNIT")
+            .property("|$UNIT_SYSTEM")
+            .property("|$UNIT_DISPLAY_NAME")
+            .property("|$ACCURACY")
+            .property("|$ACCURACY_IS_PERCENT")
+            .also { describe(webTemplateNode, state, it) }
 }

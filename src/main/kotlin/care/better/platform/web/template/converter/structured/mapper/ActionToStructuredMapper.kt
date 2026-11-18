@@ -25,6 +25,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -78,4 +80,12 @@ internal object ActionToStructuredMapper : CareEntryToStructuredMapper<Action>()
             return@putSingletonAsArray null
         }
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, schema: StructuredSchema): StructuredSchema =
+        super.describe(webTemplateNode, state, schema)
+            .arrayProperty(TIME, DvDateTimeToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(ISM_TRANSITION, IsmTransitionToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(
+                "_$INSTRUCTION_DETAILS",
+                StructuredSchema.obj("Instruction details").property("|$COMPOSITION_UID").property("|$PATH").property("|$ACTIVITY_ID"))
 }

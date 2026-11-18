@@ -22,6 +22,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.TermMapping
@@ -64,4 +66,10 @@ internal object TermMappingToStructuredMapper : RmObjectToStructuredMapper<TermM
             }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .property("|$MATCH")
+            .arrayProperty(TARGET, CodePhraseToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(PURPOSE, DvCodedTextToStructuredMapper.describe(webTemplateNode, state))
 }

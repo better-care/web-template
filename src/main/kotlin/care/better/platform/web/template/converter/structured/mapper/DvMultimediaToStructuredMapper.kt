@@ -30,6 +30,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.DvMultimedia
@@ -88,4 +90,19 @@ internal object DvMultimediaToStructuredMapper : RmObjectToStructuredMapper<DvMu
             }
             this
         }
+
+    // FLAT format writes the URI as the value of the path itself.
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .property("|$VALUE", flatName = "")
+            .property("|$MEDIATYPE")
+            .property("|$ALTERNATETEXT")
+            .property("|$SIZE")
+            .property("|$COMPRESSION_ALGORITHM")
+            .property("|$INTEGRITY_CHECK_ALGORITHM")
+            .property("|$INTEGRITY_CHECK")
+            .property("|$DATA")
+            .arrayProperty("_$THUMBNAIL", state.definition(THUMBNAIL) { describe(webTemplateNode, state) })
+            .arrayProperty("_$CHARSET", CodePhraseToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$LANGUAGE", CodePhraseToStructuredMapper.describe(webTemplateNode, state))
 }

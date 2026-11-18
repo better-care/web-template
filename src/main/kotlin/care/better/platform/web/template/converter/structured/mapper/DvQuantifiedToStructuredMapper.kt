@@ -18,6 +18,8 @@ package care.better.platform.web.template.converter.structured.mapper
 import care.better.platform.web.template.builder.model.WebTemplateNode
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.MAGNITUDE_STATUS
 import care.better.platform.web.template.converter.mapper.putIfNotNull
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.node.ObjectNode
 import org.openehr.rm.datatypes.DvQuantified
@@ -29,8 +31,9 @@ import org.openehr.rm.datatypes.DvQuantified
  * Instance of [DvOrderedToStructuredMapper] that maps [DvQuantified] to STRUCTURED format.
  *
  * @constructor Creates a new instance of [DvQuantifiedToStructuredMapper]
+ * @param rmClass RM class of the values mapped
  */
-internal abstract class DvQuantifiedToStructuredMapper<T : DvQuantified> : DvOrderedToStructuredMapper<T>() {
+internal abstract class DvQuantifiedToStructuredMapper<T : DvQuantified>(rmClass: Class<T>) : DvOrderedToStructuredMapper<T>(rmClass) {
 
     override fun map(webTemplateNode: WebTemplateNode, valueConverter: ValueConverter, rmObject: T, objectNode: ObjectNode) {
         super.map(webTemplateNode, valueConverter, rmObject, objectNode)
@@ -46,4 +49,8 @@ internal abstract class DvQuantifiedToStructuredMapper<T : DvQuantified> : DvOrd
         super.mapFormatted(webTemplateNode, valueConverter, rmObject, objectNode)
         objectNode.putIfNotNull("|$MAGNITUDE_STATUS", rmObject.magnitudeStatus)
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, schema: StructuredSchema): StructuredSchema =
+        super.describe(webTemplateNode, state, schema)
+            .property("|$MAGNITUDE_STATUS")
 }

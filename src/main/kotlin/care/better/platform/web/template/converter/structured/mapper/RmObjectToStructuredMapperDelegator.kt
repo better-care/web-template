@@ -16,7 +16,11 @@
 package care.better.platform.web.template.converter.structured.mapper
 
 import care.better.openehr.rm.RmObject
+import care.better.platform.utils.RmUtils
+import care.better.platform.utils.exception.RmClassCastException
 import care.better.platform.web.template.builder.model.WebTemplateNode
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.base.basetypes.*
@@ -135,4 +139,35 @@ object RmObjectToStructuredMapperDelegator {
     @Suppress("UNCHECKED_CAST")
     fun <T : RmObject> delegateResolveDefaultValueNodeAttribute(rmClass: Class<T>, attribute: String): String =
         rmObjectToStructuredMappers[rmClass]?.let { (it as RmObjectToStructuredMapper<T>).resolveDefaultValueNodeAttribute(attribute) } ?: attribute
+
+    /**
+     * Describes what the mappers write for an RM object of [rmClass]: mappers are picked by the object's own class, so this unites the
+     * mappers of [rmClass] and of every subclass of it.
+     *
+     * @param webTemplateNode [WebTemplateNode]
+     * @param state [SchemaBuildingState]
+     * @param rmClass RM class
+     * @return [StructuredSchema], or `null` if no mapper writes an RM object of [rmClass]
+     */
+    @JvmStatic
+    internal fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, rmClass: Class<out RmObject>): StructuredSchema? =
+        rmObjectToStructuredMappers.filterKeys { rmClass.isAssignableFrom(it) }.values.distinct()
+            .map { it.describe(webTemplateNode, state) }
+            .reduceOrNull { schema, other -> schema.merge(other) }
+
+    /**
+     * Describes what the mappers write for an RM object of [rmType]; see [describe].
+     *
+     * @param webTemplateNode [WebTemplateNode]
+     * @param state [SchemaBuildingState]
+     * @param rmType RM type name
+     * @return [StructuredSchema], or `null` if [rmType] is not an RM class or no mapper writes an RM object of it
+     */
+    @JvmStatic
+    internal fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, rmType: String): StructuredSchema? =
+        try {
+            describe(webTemplateNode, state, RmUtils.getRmClass(rmType))
+        } catch (ignored: RmClassCastException) {
+            null
+        }
 }

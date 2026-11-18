@@ -18,6 +18,8 @@ package care.better.platform.web.template.converter.structured.mapper
 import care.better.platform.web.template.builder.model.WebTemplateNode
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.ID_SCHEME
 import care.better.platform.web.template.converter.mapper.putIfNotNull
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -42,4 +44,7 @@ internal object GenericIdToStructuredMapper : RmObjectToStructuredMapper<Generic
             this.putIfNotNull("|$ID_SCHEME", rmObject.scheme)
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        ObjectIdToStructuredMapper.describe(webTemplateNode, state).property("|$ID_SCHEME")
 }

@@ -23,6 +23,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.DvParsable
@@ -59,4 +61,11 @@ internal object DvParsableToStructuredMapper : RmObjectToStructuredMapper<DvPars
             }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .property("|$VALUE")
+            .property("|$FORMALISM")
+            .arrayProperty("_$CHARSET", CodePhraseToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$LANGUAGE", CodePhraseToStructuredMapper.describe(webTemplateNode, state))
 }

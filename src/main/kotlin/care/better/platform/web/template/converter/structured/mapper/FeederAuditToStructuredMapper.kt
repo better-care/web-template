@@ -25,6 +25,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putCollectionAsArray
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.common.FeederAudit
@@ -89,4 +91,13 @@ internal object FeederAuditToStructuredMapper : RmObjectToStructuredMapper<Feede
             }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .arrayProperty(FEEDER_SYSTEM_AUDIT, FeederAuditDetailsToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(ORIGINATING_SYSTEM_AUDIT, FeederAuditDetailsToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(ORIGINAL_CONTENT_MULTIMEDIA, DvMultimediaToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(ORIGINAL_CONTENT, DvParsableToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(FEEDER_SYSTEM_ITEM_ID, DvIdentifierToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(ORIGINATING_SYSTEM_ITEM_ID, DvIdentifierToStructuredMapper.describe(webTemplateNode, state))
 }

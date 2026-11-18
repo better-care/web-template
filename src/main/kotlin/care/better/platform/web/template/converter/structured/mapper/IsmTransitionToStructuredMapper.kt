@@ -23,6 +23,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putCollectionAsArray
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.composition.IsmTransition
@@ -63,4 +65,11 @@ internal object IsmTransitionToStructuredMapper : RmObjectToStructuredMapper<Ism
             this.putCollectionAsArray("_$REASON", rmObject.reason) { DvTextToStructuredMapper.mapFormatted(webTemplateNode, valueConverter, it) }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .arrayProperty(CURRENT_STATE, DvCodedTextToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(TRANSITION, DvCodedTextToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(CAREFLOW_STEP, DvCodedTextToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$REASON", DvTextToStructuredMapper.describe(webTemplateNode, state))
 }

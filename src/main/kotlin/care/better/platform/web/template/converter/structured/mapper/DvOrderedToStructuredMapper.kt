@@ -22,6 +22,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.putCollectionAsArray
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.node.ObjectNode
 import org.openehr.rm.datatypes.DvOrdered
@@ -33,8 +35,9 @@ import org.openehr.rm.datatypes.DvOrdered
  * Implementation of [RmObjectToStructuredMapper] that maps [DvOrdered] to STRUCTURED format.
  *
  * @constructor Creates a new instance of [DvOrdinalToStructuredMapper]
+ * @param rmClass RM class of the values mapped, and of the limits of their ranges
  */
-internal abstract class DvOrderedToStructuredMapper<T : DvOrdered> : RmObjectToStructuredMapper<T> {
+internal abstract class DvOrderedToStructuredMapper<T : DvOrdered>(private val rmClass: Class<T>) : RmObjectToStructuredMapper<T> {
     protected open fun map(
         webTemplateNode: WebTemplateNode,
         valueConverter: ValueConverter,
@@ -68,4 +71,26 @@ internal abstract class DvOrderedToStructuredMapper<T : DvOrdered> : RmObjectToS
 
         objectNode.putIfNotNull("|$NORMAL_STATUS", rmObject.normalStatus?.codeString)
     }
+
+    /**
+     * Adds what [map] and [mapFormatted] write to [schema].
+     *
+     * @param webTemplateNode [WebTemplateNode]
+     * @param state [SchemaBuildingState]
+     * @param schema [StructuredSchema] of the RM object in STRUCTURED format
+     * @return [schema]
+     */
+    protected open fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, schema: StructuredSchema): StructuredSchema =
+        schema
+            .arrayProperty(
+                "_$NORMAL_RANGE",
+                state.definition(NORMAL_RANGE, Pair(NORMAL_RANGE, rmClass)) {
+                    NormalRangeToStructuredMapper.describe(webTemplateNode, state, rmClass, StructuredSchema.obj())
+                })
+            .arrayProperty(
+                "_$OTHER_REFERENCE_RANGES",
+                state.definition(OTHER_REFERENCE_RANGES, Pair(OTHER_REFERENCE_RANGES, rmClass)) {
+                    ReferenceRangeToStructuredMapper.describe(webTemplateNode, state, rmClass)
+                })
+            .property("|$NORMAL_STATUS")
 }

@@ -24,6 +24,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.resolve
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.joda.time.Period
@@ -35,7 +37,7 @@ import org.openehr.rm.datatypes.DvDuration
  *
  * Singleton instance of [DvQuantifiedToStructuredMapper] that maps [DvDuration] to STRUCTURED format.
  */
-internal object DvDurationToStructuredMapper : DvQuantifiedToStructuredMapper<DvDuration>() {
+internal object DvDurationToStructuredMapper : DvQuantifiedToStructuredMapper<DvDuration>(DvDuration::class.java) {
     override fun map(webTemplateNode: WebTemplateNode, valueConverter: ValueConverter, rmObject: DvDuration): JsonNode =
         with(ConversionObjectMapper.createObjectNode()) {
             this.putIfNotNull("", JodaConversionUtils.toPeriod(rmObject).toString())
@@ -65,4 +67,11 @@ internal object DvDurationToStructuredMapper : DvQuantifiedToStructuredMapper<Dv
     override fun supportsValueNode(): Boolean = true
 
     override fun defaultValueNodeAttribute(): String = "|$VALUE"
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        WebTemplateDurationField.values()
+            .fold(StructuredSchema.value().property("").property("|$ACCURACY").property("|$ACCURACY_IS_PERCENT")) { schema, field ->
+                schema.property("|${field.name.lowercase()}")
+            }
+            .also { describe(webTemplateNode, state, it) }
 }

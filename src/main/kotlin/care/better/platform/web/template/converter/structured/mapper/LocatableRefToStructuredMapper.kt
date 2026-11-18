@@ -18,6 +18,8 @@ package care.better.platform.web.template.converter.structured.mapper
 import care.better.platform.web.template.builder.model.WebTemplateNode
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.PATH
 import care.better.platform.web.template.converter.mapper.putIfNotNull
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -41,4 +43,7 @@ internal object LocatableRefToStructuredMapper : RmObjectToStructuredMapper<Loca
             this.putIfNotNull("|$PATH", rmObject.path)
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        ObjectRefToStructuredMapper.describe(webTemplateNode, state).property("|$PATH")
 }

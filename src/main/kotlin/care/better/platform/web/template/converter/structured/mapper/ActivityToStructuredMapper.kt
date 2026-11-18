@@ -22,6 +22,8 @@ import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
 import care.better.platform.web.template.converter.raw.factory.node.DEFAULT_ACTION_ARCHETYPE_ID
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.composition.Activity
@@ -56,4 +58,9 @@ internal object ActivityToStructuredMapper : LocatableToStructuredMapper<Activit
             }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, schema: StructuredSchema): StructuredSchema =
+        super.describe(webTemplateNode, state, schema)
+            .arrayProperty(TIMING, DvParsableToStructuredMapper.describe(webTemplateNode, state))
+            .property(ACTION_ARCHETYPE_ID)
 }

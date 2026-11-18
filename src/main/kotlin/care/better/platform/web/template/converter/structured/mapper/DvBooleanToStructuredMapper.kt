@@ -17,6 +17,8 @@ package care.better.platform.web.template.converter.structured.mapper
 
 import care.better.platform.web.template.builder.model.WebTemplateNode
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.VALUE
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.BooleanNode
@@ -39,4 +41,6 @@ internal object DvBooleanToStructuredMapper : RmObjectToStructuredMapper<DvBoole
     override fun supportsValueNode(): Boolean = true
 
     override fun defaultValueNodeAttribute(): String = "|$VALUE"
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema = StructuredSchema.value()
 }

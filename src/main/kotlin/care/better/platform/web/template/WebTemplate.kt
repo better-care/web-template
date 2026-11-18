@@ -31,6 +31,7 @@ import care.better.platform.web.template.builder.predicate.MatchingConstrainedCh
 import care.better.platform.web.template.converter.FromRawConversion
 import care.better.platform.web.template.converter.ReversedWebTemplatePath
 import care.better.platform.web.template.converter.flat.FlatCompositionFilter
+import care.better.platform.web.template.converter.flat.FlatSchemaBuilder
 import care.better.platform.web.template.converter.flat.FormattedRawToFlatConverter
 import care.better.platform.web.template.converter.flat.RawToFlatConverter
 import care.better.platform.web.template.converter.raw.StructuredToRawConverter
@@ -39,6 +40,7 @@ import care.better.platform.web.template.converter.structured.FlatToStructuredCo
 import care.better.platform.web.template.converter.structured.FormattedRawToStructuredConverter
 import care.better.platform.web.template.converter.structured.RawToStructuredConverter
 import care.better.platform.web.template.converter.structured.StructuredCompositionFilter
+import care.better.platform.web.template.converter.structured.StructuredSchemaBuilder
 import care.better.platform.web.template.path.facade.WebTemplatePathExpressionFacade
 import care.better.platform.web.template.path.format.RmObjectFormat
 import care.better.platform.web.template.path.model.EvaluationContext
@@ -190,6 +192,36 @@ open class WebTemplate internal constructor(
     @JvmOverloads
     open fun <T : RmObject> convertFormattedFromRawToStructured(rmObject: T, fromRawConversion: FromRawConversion = FromRawConversion.create()): JsonNode? =
         FormattedRawToStructuredConverter(fromRawConversion.valueConverter, fromRawConversion.objectMapper).convert(this, fromRawConversion, rmObject)
+
+    /**
+     * Returns the JSON Schema of the RM object in STRUCTURED format as [convertFromRawToStructured] and [convertFormattedFromRawToStructured]
+     * write it: the composition, or the RM object at the AQL or web template path of [fromRawConversion].
+     *
+     * It uses `type`, `description`, `enum`, `properties`, `items` and `additionalProperties` only. Every node is an array under its JSON ID
+     * and every object lists all the keys it may have (`additionalProperties` is `false`), RM attributes included, except where the
+     * content is not known. A value without a type is either plain or an object of the listed attributes, and values are not typed,
+     * since they differ between the two formats. Coded values list their codes in `enum`, unless the list is open.
+     *
+     * @param fromRawConversion [FromRawConversion]
+     * @return JSON Schema of the RM object in STRUCTURED format
+     */
+    open fun getStructuredJsonSchema(fromRawConversion: FromRawConversion = FromRawConversion.create()): ObjectNode =
+        StructuredSchemaBuilder.build(this, fromRawConversion)
+
+    /**
+     * Returns the JSON Schema of the RM object in FLAT format as [convertFromRawToFlat] and [convertFormattedFromRawToFlat] write it: the
+     * composition, or the RM object at the AQL or web template path of [fromRawConversion]. It describes the same values as
+     * [getStructuredJsonSchema], spelled as paths.
+     *
+     * Every path the object may have is a regular expression in `patternProperties`, and no other path is allowed (`additionalProperties`
+     * is `false`). The index of a node is optional in every path (`vitals/body_temperature:0/…` and `vitals/body_temperature/…` both
+     * match), and where the content is not known any path under it matches. Values carry `description` and, for codes, `enum` only.
+     *
+     * @param fromRawConversion [FromRawConversion]
+     * @return JSON Schema of the RM object in FLAT format
+     */
+    open fun getFlatJsonSchema(fromRawConversion: FromRawConversion = FromRawConversion.create()): ObjectNode =
+        FlatSchemaBuilder.build(this, fromRawConversion)
 
     /**
      * Prunes the object in STRUCTURED format based on the WebTemplate path.

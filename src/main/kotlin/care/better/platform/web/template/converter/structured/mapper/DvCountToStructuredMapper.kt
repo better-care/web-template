@@ -22,6 +22,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.resolve
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.DvCount
@@ -32,7 +34,7 @@ import org.openehr.rm.datatypes.DvCount
  *
  * Singleton instance of [DvQuantifiedToStructuredMapper] that maps [DvCount] to STRUCTURED format.
  */
-internal object DvCountToStructuredMapper : DvQuantifiedToStructuredMapper<DvCount>() {
+internal object DvCountToStructuredMapper : DvQuantifiedToStructuredMapper<DvCount>(DvCount::class.java) {
     override fun map(webTemplateNode: WebTemplateNode, valueConverter: ValueConverter, rmObject: DvCount): JsonNode =
         with(ConversionObjectMapper.createObjectNode()) {
             this.putIfNotNull("", rmObject.magnitude)
@@ -54,4 +56,12 @@ internal object DvCountToStructuredMapper : DvQuantifiedToStructuredMapper<DvCou
     override fun supportsValueNode(): Boolean = true
 
     override fun defaultValueNodeAttribute(): String = "|$MAGNITUDE"
+
+    // Accuracy is written without the `|` the other attributes have, except in FLAT format.
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.value()
+            .property("")
+            .property(ACCURACY, flatName = "|$ACCURACY")
+            .property(ACCURACY_IS_PERCENT, flatName = "|$ACCURACY_IS_PERCENT")
+            .also { describe(webTemplateNode, state, it) }
 }

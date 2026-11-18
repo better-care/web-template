@@ -22,6 +22,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.TYPE
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -54,4 +56,7 @@ internal object ObjectRefToStructuredMapper : RmObjectToStructuredMapper<ObjectR
         objectNode.putIfNotNull("|$TYPE", objectRef.type)
         objectNode.putIfNotNull("|$NAMESPACE", objectRef.namespace)
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj().property("|$ID").property("|$ID_SCHEME").property("|$TYPE").property("|$NAMESPACE")
 }

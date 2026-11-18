@@ -17,6 +17,8 @@ package care.better.platform.web.template.converter.structured.mapper
 
 import care.better.openehr.rm.RmObject
 import care.better.platform.web.template.builder.model.WebTemplateNode
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ValueNode
@@ -49,6 +51,16 @@ internal interface RmObjectToStructuredMapper<T : RmObject> {
      * @return RM object in STRUCTURED format with formatted values
      */
     fun mapFormatted(webTemplateNode: WebTemplateNode, valueConverter: ValueConverter, rmObject: T): JsonNode
+
+    /**
+     * Describes what [map] and [mapFormatted] write for the RM object of [webTemplateNode]: the keys, not the values, which differ in type
+     * between the two.
+     *
+     * @param webTemplateNode [WebTemplateNode]
+     * @param state [SchemaBuildingState]
+     * @return [StructuredSchema] of the RM object in STRUCTURED format
+     */
+    fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema
 
     /**
      * Returns default attribute name for cases when [DataValue] in STRUCTURED format is presented as [ValueNode]

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 5.0.3 - Unreleased
+
+- Describe the STRUCTURED and FLAT format as a JSON Schema (`WebTemplate.getStructuredJsonSchema`, `WebTemplate.getFlatJsonSchema`), RM attributes included
+
 ## 5.0.2 - 2026-11-11
 
 - Preserve event and history attributes regardless of STRUCTURED key order

@@ -23,6 +23,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putCollectionAsArray
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -111,4 +113,22 @@ internal open class LocatableToStructuredMapper<T : Locatable> : RmObjectToStruc
             }
         }
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj().also { describe(webTemplateNode, state, it) }
+
+    /**
+     * Adds what [map] and [mapFormatted] write to [schema].
+     *
+     * @param webTemplateNode [WebTemplateNode]
+     * @param state [SchemaBuildingState]
+     * @param schema [StructuredSchema] of the RM object in STRUCTURED format
+     * @return [schema]
+     */
+    protected open fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, schema: StructuredSchema): StructuredSchema =
+        schema
+            .arrayProperty("_$LINK", LinkToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$UID", StructuredSchema.value("Unique identifier"))
+            .arrayProperty("_$NAME", RmObjectToStructuredMapperDelegator.describe(webTemplateNode, state, DvText::class.java))
+            .arrayProperty("_$FEEDER_AUDIT", state.definition(FEEDER_AUDIT) { FeederAuditToStructuredMapper.describe(webTemplateNode, state) })
 }

@@ -24,10 +24,13 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.UPPER_UNBOUNDED
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import org.openehr.rm.datatypes.DvInterval
+import org.openehr.rm.datatypes.DvOrdered
 
 /**
  * @author Primoz Delopst
@@ -78,4 +81,30 @@ internal object NormalRangeToStructuredMapper : RmObjectToStructuredMapper<DvInt
         if (rmObject.lowerIncluded == false) objectNode.put("|$LOWER_INCLUDED", false.toString())
         if (rmObject.upperIncluded == false) objectNode.put("|$UPPER_INCLUDED", false.toString())
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        describe(webTemplateNode, state, DvOrdered::class.java, StructuredSchema.obj())
+
+    /**
+     * Adds what [map] and [mapFormatted] write for the limits of a range of a value of [rmClass] to [schema]: values of [rmClass].
+     *
+     * @param webTemplateNode [WebTemplateNode]
+     * @param state [SchemaBuildingState]
+     * @param rmClass RM class of the value the range is of
+     * @param schema [StructuredSchema]
+     * @return [schema]
+     */
+    fun describe(
+        webTemplateNode: WebTemplateNode,
+        state: SchemaBuildingState,
+        rmClass: Class<out DvOrdered>,
+        schema: StructuredSchema
+    ): StructuredSchema =
+        schema
+            .arrayProperty(LOWER, RmObjectToStructuredMapperDelegator.describe(webTemplateNode, state, rmClass))
+            .arrayProperty(UPPER, RmObjectToStructuredMapperDelegator.describe(webTemplateNode, state, rmClass))
+            .property("|$LOWER_UNBOUNDED")
+            .property("|$UPPER_UNBOUNDED")
+            .property("|$LOWER_INCLUDED")
+            .property("|$UPPER_INCLUDED")
 }

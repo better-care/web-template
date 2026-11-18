@@ -21,6 +21,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.WF_DEFINITION
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.composition.Instruction
@@ -62,4 +64,10 @@ internal object InstructionToStructuredMapper : CareEntryToStructuredMapper<Inst
             }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, schema: StructuredSchema): StructuredSchema =
+        super.describe(webTemplateNode, state, schema)
+            .arrayProperty(NARRATIVE, DvTextToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(EXPIRY_TIME, DvDateTimeToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$WF_DEFINITION", DvParsableToStructuredMapper.describe(webTemplateNode, state))
 }

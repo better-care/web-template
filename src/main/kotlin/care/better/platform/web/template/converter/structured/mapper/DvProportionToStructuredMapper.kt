@@ -26,6 +26,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.resolve
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.DvProportion
@@ -36,7 +38,7 @@ import org.openehr.rm.datatypes.DvProportion
  *
  * Singleton instance of [DvQuantifiedToStructuredMapper] that maps [DvProportion] to STRUCTURED format.
  */
-internal object DvProportionToStructuredMapper : DvQuantifiedToStructuredMapper<DvProportion>() {
+internal object DvProportionToStructuredMapper : DvQuantifiedToStructuredMapper<DvProportion>(DvProportion::class.java) {
     override fun map(webTemplateNode: WebTemplateNode, valueConverter: ValueConverter, rmObject: DvProportion): JsonNode =
         with(ConversionObjectMapper.createObjectNode()) {
             this.putIfNotNull("|$NUMERATOR", rmObject.numerator)
@@ -69,4 +71,15 @@ internal object DvProportionToStructuredMapper : DvQuantifiedToStructuredMapper<
             this.resolve()
         }
 
+    // FLAT format writes the value as the value of the path itself.
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.value()
+            .property("|$NUMERATOR")
+            .property("|$DENOMINATOR")
+            .property("|$TYPE")
+            .property("|$VALUE", flatName = "")
+            .property("|$PRECISION")
+            .property("|$ACCURACY")
+            .property("|$ACCURACY_IS_PERCENT")
+            .also { describe(webTemplateNode, state, it) }
 }

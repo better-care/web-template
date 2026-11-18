@@ -27,6 +27,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.common.FeederAuditDetails
@@ -87,4 +89,15 @@ internal object FeederAuditDetailsToStructuredMapper : RmObjectToStructuredMappe
             this.putIfNotNull("|$VERSION_ID", rmObject.versionId)
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .property("|$TIME", DvDateTimeToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(SUBJECT, PartyIdentifiedToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(SUBJECT_RELATED, PartyIdentifiedToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(PROVIDER, PartyIdentifiedToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(PROVIDER_RELATED, PartyIdentifiedToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(LOCATION, PartyIdentifiedToStructuredMapper.describe(webTemplateNode, state))
+            .property("|$SYSTEM_ID")
+            .property("|$VERSION_ID")
 }

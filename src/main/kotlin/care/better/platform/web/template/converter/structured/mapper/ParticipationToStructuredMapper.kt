@@ -31,6 +31,8 @@ import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putCollectionAsArray
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -95,4 +97,18 @@ internal object ParticipationToStructuredMapper : RmObjectToStructuredMapper<Par
             objectNode.putIfNotNull("|$ID_SCHEME", (objectRef.id as GenericId).scheme)
         }
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .property("|$FUNCTION")
+            .property("|$MODE")
+            .property("|$NAME")
+            .property("|$ID")
+            .property("|$ID_NAMESPACE")
+            .property("|$ID_SCHEME")
+            .arrayProperty("|$IDENTIFIERS_ASSIGNER", StructuredSchema.value())
+            .arrayProperty("|$IDENTIFIERS_ISSUER", StructuredSchema.value())
+            .arrayProperty("|$IDENTIFIERS_TYPE", StructuredSchema.value())
+            .arrayProperty("|$IDENTIFIERS_ID", StructuredSchema.value())
+            .arrayProperty(RELATIONSHIP, DvCodedTextToStructuredMapper.describe(webTemplateNode, state))
 }

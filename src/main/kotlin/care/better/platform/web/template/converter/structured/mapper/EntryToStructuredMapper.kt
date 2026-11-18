@@ -24,9 +24,13 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putCollectionAsArray
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
+import org.openehr.base.basetypes.ObjectRef
+import org.openehr.rm.common.PartyProxy
 import org.openehr.rm.composition.Entry
 
 /**
@@ -108,4 +112,12 @@ internal open class EntryToStructuredMapper<T : Entry> : LocatableToStructuredMa
             objectNode.putSingletonAsArray("_$WORK_FLOW_ID") { RmObjectToStructuredMapperDelegator.delegateFormatted(webTemplateNode, valueConverter, it) }
         }
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, schema: StructuredSchema): StructuredSchema =
+        super.describe(webTemplateNode, state, schema)
+            .arrayProperty(LANGUAGE, CodePhraseToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$OTHER_PARTICIPATION", ParticipationToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$PROVIDER", RmObjectToStructuredMapperDelegator.describe(webTemplateNode, state, PartyProxy::class.java))
+            .arrayProperty(SUBJECT, RmObjectToStructuredMapperDelegator.describe(webTemplateNode, state, PartyProxy::class.java))
+            .arrayProperty("_$WORK_FLOW_ID", RmObjectToStructuredMapperDelegator.describe(webTemplateNode, state, ObjectRef::class.java))
 }

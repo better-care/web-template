@@ -25,6 +25,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putCollectionAsArray
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.TextNode
@@ -84,4 +86,13 @@ internal object EventContextToStructuredMapper : RmObjectToStructuredMapper<Even
             rmObject.location?.also { location -> this.putSingletonAsArray("_$LOCATION") { TextNode.valueOf(location) } }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .arrayProperty("_$PARTICIPATION", ParticipationToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(START_TIME, DvDateTimeToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(SETTING, DvCodedTextToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$HEALTH_CARE_FACILITY", PartyIdentifiedToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$END_TIME", DvDateTimeToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty("_$LOCATION", StructuredSchema.value("Location"))
 }

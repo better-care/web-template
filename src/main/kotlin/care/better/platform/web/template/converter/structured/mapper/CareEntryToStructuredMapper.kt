@@ -18,6 +18,8 @@ package care.better.platform.web.template.converter.structured.mapper
 import care.better.platform.web.template.builder.model.WebTemplateNode
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.GUIDELINE_ID
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.node.ObjectNode
 import org.openehr.rm.composition.CareEntry
@@ -51,4 +53,8 @@ internal open class CareEntryToStructuredMapper<T : CareEntry> : EntryToStructur
             objectNode.putSingletonAsArray("_$GUIDELINE_ID") { ObjectRefToStructuredMapper.mapFormatted(webTemplateNode, valueConverter, it) }
         }
     }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState, schema: StructuredSchema): StructuredSchema =
+        super.describe(webTemplateNode, state, schema)
+            .arrayProperty("_$GUIDELINE_ID", ObjectRefToStructuredMapper.describe(webTemplateNode, state))
 }

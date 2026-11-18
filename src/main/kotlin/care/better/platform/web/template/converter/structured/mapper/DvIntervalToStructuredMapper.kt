@@ -25,6 +25,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.DvInterval
@@ -82,4 +84,13 @@ internal object DvIntervalToStructuredMapper : RmObjectToStructuredMapper<DvInte
             this
         }
 
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        webTemplateNode.children.filter { it.jsonId == LOWER || it.jsonId == UPPER }
+            .fold(StructuredSchema.obj()) { schema, child ->
+                schema.arrayProperty(child.jsonId, RmObjectToStructuredMapperDelegator.describe(child, state, child.rmType))
+            }
+            .property("|$LOWER_INCLUDED")
+            .property("|$UPPER_INCLUDED")
+            .property("|$LOWER_UNBOUNDED")
+            .property("|$UPPER_UNBOUNDED")
 }

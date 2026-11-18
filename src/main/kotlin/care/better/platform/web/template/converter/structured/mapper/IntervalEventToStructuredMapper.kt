@@ -22,6 +22,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
 import care.better.platform.web.template.converter.mapper.putSingletonAsArray
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datastructures.IntervalEvent
@@ -56,4 +58,10 @@ internal object IntervalEventToStructuredMapper : RmObjectToStructuredMapper<Int
             rmObject.sampleCount?.also { this.putIfNotNull("|$SAMPLE_COUNT", it.toString()) }
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj()
+            .arrayProperty(WIDTH, DvDurationToStructuredMapper.describe(webTemplateNode, state))
+            .arrayProperty(MATH_FUNCTION, DvCodedTextToStructuredMapper.describe(webTemplateNode, state))
+            .property("|$SAMPLE_COUNT")
 }

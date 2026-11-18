@@ -21,6 +21,8 @@ import care.better.platform.web.template.converter.constant.WebTemplateConstants
 import care.better.platform.web.template.converter.constant.WebTemplateConstants.VALUE
 import care.better.platform.web.template.converter.mapper.ConversionObjectMapper
 import care.better.platform.web.template.converter.mapper.putIfNotNull
+import care.better.platform.web.template.converter.structured.SchemaBuildingState
+import care.better.platform.web.template.converter.structured.StructuredSchema
 import care.better.platform.web.template.converter.value.ValueConverter
 import com.fasterxml.jackson.databind.JsonNode
 import org.openehr.rm.datatypes.DvOrdinal
@@ -31,7 +33,7 @@ import org.openehr.rm.datatypes.DvOrdinal
  *
  * Singleton instance of [DvOrderedToStructuredMapper] that maps [DvOrdinal] to STRUCTURED format.
  */
-internal object DvOrdinalToStructuredMapper : DvOrderedToStructuredMapper<DvOrdinal>() {
+internal object DvOrdinalToStructuredMapper : DvOrderedToStructuredMapper<DvOrdinal>(DvOrdinal::class.java) {
     override fun map(webTemplateNode: WebTemplateNode, valueConverter: ValueConverter, rmObject: DvOrdinal): JsonNode =
         with(ConversionObjectMapper.createObjectNode()) {
             this.putIfNotNull("|$CODE", rmObject.symbol?.definingCode?.codeString)
@@ -49,4 +51,7 @@ internal object DvOrdinalToStructuredMapper : DvOrderedToStructuredMapper<DvOrdi
             mapFormatted(webTemplateNode, valueConverter, rmObject, this)
             this
         }
+
+    override fun describe(webTemplateNode: WebTemplateNode, state: SchemaBuildingState): StructuredSchema =
+        StructuredSchema.obj().property("|$CODE").property("|$VALUE").property("|$ORDINAL").also { describe(webTemplateNode, state, it) }
 }
