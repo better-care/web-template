@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 5.0.3 - Unreleased
+## 5.0.3 - 2026-12-03
 
 - Describe the STRUCTURED and FLAT format as a JSON Schema (`WebTemplate.getStructuredJsonSchema`, `WebTemplate.getFlatJsonSchema`), RM attributes included
 
